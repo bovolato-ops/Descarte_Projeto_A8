@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório Resumido</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    section { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h2>Relatório Resumido</h2>
+  <button id="gerar">Gerar relatório</button>
+  <section id="resultado"></section>
+
+  <script>
+    document.getElementById('gerar').addEventListener('click', async () => {
+      const section = document.getElementById('resultado');
+      try {
+        const response = await fetch('http://localhost:3000/relatorio');
+        const rel = await response.json();
+        let html = '';
+        html += '<p><strong>Local com maior número de registros:</strong> ';
+        if (rel.pontoComMaisRegistros) {
+          html += rel.pontoComMaisRegistros.nome + ' (ID ' + rel.pontoComMaisRegistros.id + ') - ' + rel.pontoComMaisRegistros.total + ' registros';
+        } else {
+          html += 'Nenhum registro';
+        }
+        html += '</p>';
+        html += '<p><strong>Tipo de resíduo mais descartado:</strong> ';
+        if (rel.tipoMaisDescartado) {
+          html += rel.tipoMaisDescartado.tipo + ' - ' + rel.tipoMaisDescartado.total + ' descartes';
+        } else {
+          html += 'Nenhum registro';
+        }
+        html += '</p>';
+        html += '<p><strong>Média de descartes por dia nos últimos 30 dias:</strong> ' + rel.mediaDescartesPorDiaUltimos30Dias.toFixed(2) + '</p>';
+        html += '<p><strong>Total de usuários distintos:</strong> ' + rel.totalUsuarios + '</p>';
+        html += '<p><strong>Total de pontos de descarte:</strong> ' + rel.totalPontos + '</p>';
+        html += '<p><strong>Variação percentual mensal no volume de descartes:</strong> ';
+        if (rel.variacaoPercentualMensal === null) {
+          html += 'Sem dados suficientes';
+        } else {
+          html += rel.variacaoPercentualMensal.toFixed(2) + '%';
+        }
+        html += '</p>';
+        section.innerHTML = html;
+      } catch (err) {
+        section.textContent = 'Erro ao gerar relatório';
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

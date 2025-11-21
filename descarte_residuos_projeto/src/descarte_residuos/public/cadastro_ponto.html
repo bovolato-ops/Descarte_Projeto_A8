@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastrar Ponto de Descarte</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    label { display: block; margin-top: 10px; }
+    input, select { width: 300px; padding: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Cadastrar Ponto de Descarte</h2>
+  <form id="pontoForm">
+    <label>Nome do local
+      <input type="text" name="nome" required />
+    </label>
+    <label>Bairro
+      <input type="text" name="bairro" required />
+    </label>
+    <label>Tipo de local
+      <select name="tipoLocal" required>
+        <option value="publico">Público</option>
+        <option value="privado">Privado</option>
+      </select>
+    </label>
+    <label>Categorias de resíduos aceitos (separados por vírgula)
+      <input type="text" name="categorias" placeholder="plástico, papel, vidro" required />
+    </label>
+    <label>Latitude
+      <input type="number" name="latitude" step="any" required />
+    </label>
+    <label>Longitude
+      <input type="number" name="longitude" step="any" required />
+    </label>
+    <button type="submit">Cadastrar</button>
+  </form>
+  <p id="mensagem"></p>
+
+  <script>
+    const form = document.getElementById('pontoForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        nome: form.nome.value,
+        bairro: form.bairro.value,
+        tipoLocal: form.tipoLocal.value,
+        categorias: form.categorias.value.split(',').map((s) => s.trim()),
+        latitude: parseFloat(form.latitude.value),
+        longitude: parseFloat(form.longitude.value),
+      };
+      const mensagem = document.getElementById('mensagem');
+      try {
+        const response = await fetch('http://localhost:3000/pontos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const json = await response.json();
+        mensagem.textContent = 'Ponto cadastrado com sucesso! ID: ' + json.id;
+        form.reset();
+      } catch (err) {
+        mensagem.textContent = 'Erro ao cadastrar ponto';
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registrar Descarte</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    label { display: block; margin-top: 10px; }
+    input, select { width: 300px; padding: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Registrar Descarte</h2>
+  <form id="descarteForm">
+    <label>Nome do usuário
+      <input type="text" name="usuario" required />
+    </label>
+    <label>Ponto de descarte
+      <select name="pontoId" id="pontoSelect" required></select>
+    </label>
+    <label>Tipo de resíduo
+      <input type="text" name="tipo" placeholder="ex: plástico, papel" required />
+    </label>
+    <label>Data de descarte
+      <input type="date" name="data" required />
+    </label>
+    <button type="submit">Registrar</button>
+  </form>
+  <p id="mensagem"></p>
+
+  <script>
+    async function carregarPontos() {
+      const select = document.getElementById('pontoSelect');
+      try {
+        const response = await fetch('http://localhost:3000/pontos');
+        const pontos = await response.json();
+        pontos.forEach((p) => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = `${p.id} - ${p.nome}`;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Erro ao carregar pontos', err);
+      }
+    }
+    carregarPontos();
+    const form = document.getElementById('descarteForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        usuario: form.usuario.value,
+        pontoId: parseInt(form.pontoId.value, 10),
+        tipo: form.tipo.value,
+        data: form.data.value,
+      };
+      const mensagem = document.getElementById('mensagem');
+      try {
+        const response = await fetch('http://localhost:3000/descartes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const json = await response.json();
+        mensagem.textContent = 'Descarte registrado com sucesso! ID: ' + json.id;
+        form.reset();
+      } catch (err) {
+        mensagem.textContent = 'Erro ao registrar descarte';
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

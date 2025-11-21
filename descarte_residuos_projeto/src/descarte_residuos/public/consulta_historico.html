@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Histórico de Descartes</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    label { display: block; margin-top: 10px; }
+    input, select { width: 300px; padding: 5px; }
+    table { border-collapse: collapse; margin-top: 20px; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background-color: #f4f4f4; }
+  </style>
+</head>
+<body>
+  <h2>Consultar Histórico de Descartes</h2>
+  <form id="filtroForm">
+    <label>Nome do usuário
+      <input type="text" name="usuario" />
+    </label>
+    <label>Tipo de resíduo
+      <input type="text" name="tipo" />
+    </label>
+    <label>Ponto de descarte
+      <select name="pontoId" id="pontoSelectFiltro">
+        <option value="">Todos</option>
+      </select>
+    </label>
+    <label>Data início
+      <input type="date" name="dataInicio" />
+    </label>
+    <label>Data fim
+      <input type="date" name="dataFim" />
+    </label>
+    <button type="submit">Buscar</button>
+  </form>
+  <table id="resultado">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Usuário</th>
+        <th>Ponto ID</th>
+        <th>Tipo</th>
+        <th>Data</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    async function carregarPontos() {
+      const select = document.getElementById('pontoSelectFiltro');
+      try {
+        const response = await fetch('http://localhost:3000/pontos');
+        const pontos = await response.json();
+        pontos.forEach((p) => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = `${p.id} - ${p.nome}`;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Erro ao carregar pontos', err);
+      }
+    }
+    carregarPontos();
+    const form = document.getElementById('filtroForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const params = new URLSearchParams();
+      if (form.usuario.value) params.append('usuario', form.usuario.value);
+      if (form.tipo.value) params.append('tipo', form.tipo.value);
+      if (form.pontoId.value) params.append('pontoId', form.pontoId.value);
+      if (form.dataInicio.value) params.append('dataInicio', form.dataInicio.value);
+      if (form.dataFim.value) params.append('dataFim', form.dataFim.value);
+      try {
+        const response = await fetch('http://localhost:3000/descartes?' + params.toString());
+        const descartes = await response.json();
+        const tbody = document.querySelector('#resultado tbody');
+        tbody.innerHTML = '';
+        descartes.forEach((d) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${d.id}</td><td>${d.usuario}</td><td>${d.pontoId}</td><td>${d.tipo}</td><td>${d.data}</td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Erro ao buscar descartes', err);
+      }
+    });
+  </script>
+</body>
+</html>
